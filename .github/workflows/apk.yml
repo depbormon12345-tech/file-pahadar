@@ -1,0 +1,23 @@
+name: APK
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf libtool libtool-bin pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev automake autopoint gettext
+          pip install buildozer setuptools cython==0.29.34
+      - run: buildozer android debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FilePahadar-apk
+          path: bin/*.apk
